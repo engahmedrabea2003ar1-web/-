@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduSphere – Personal Learning Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050810;
+  --bg2: #080d1a;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0f4ff;
+  --text2: #8b9cc8;
+  --text3: #5a6a9a;
+  --accent: #6c63ff;
+  --accent2: #ff6b9d;
+  --accent3: #00d4aa;
+  --accent4: #ffb347;
+  --grad1: linear-gradient(135deg, #6c63ff 0%, #ff6b9d 100%);
+  --grad2: linear-gradient(135deg, #00d4aa 0%, #6c63ff 100%);
+  --grad3: linear-gradient(135deg, #ffb347 0%, #ff6b9d 100%);
+  --glass: rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.1);
+  --radius: 16px;
+  --radius2: 24px;
+  --font-main: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-ar: 'Cairo', sans-serif;
+  --shadow: 0 8px 32px rgba(108,99,255,0.15);
+  --shadow2: 0 20px 60px rgba(0,0,0,0.4);
+}
+[dir="rtl"] { --font-main: 'Cairo', sans-serif; --font-body: 'Cairo', sans-serif; }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden;min-height:100vh}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* ===== CANVAS BG ===== */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 0;transition:all .4s}
+nav.scrolled{background:rgba(5,8,16,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1300px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.nav-logo{font-family:var(--font-main);font-size:1.5rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer;white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:8px;flex:1;justify-content:center}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.9rem;font-weight:500;padding:8px 14px;border-radius:10px;transition:all .25s;cursor:pointer;white-space:nowrap}
+.nav-links a:hover{color:var(--text);background:var(--surface2)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.lang-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 14px;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;transition:all .25s;white-space:nowrap}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent)}
+.login-btn{background:var(--grad1);color:#fff;border:none;padding:8px 20px;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .3s}
+.login-btn:hover{opacity:.85;transform:translateY(-1px)}
+.admin-badge{background:var(--accent3);color:#000;padding:5px 12px;border-radius:8px;font-size:.8rem;font-weight:700;display:none}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .3s}
+
+/* ===== SECTIONS ===== */
+section{position:relative;z-index:1}
+.section-wrapper{max-width:1300px;margin:0 auto;padding:0 32px}
+.section-label{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:6px 14px;border-radius:30px;font-size:.8rem;font-weight:600;color:var(--accent);margin-bottom:20px;letter-spacing:.05em;text-transform:uppercase}
+.section-label::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+.section-title{font-family:var(--font-main);font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1.15;margin-bottom:16px}
+.section-title span{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.section-desc{color:var(--text2);font-size:1.05rem;line-height:1.7;max-width:580px}
+.section-head{margin-bottom:60px}
+
+/* ===== HERO ===== */
+#hero{min-height:100vh;display:flex;align-items:center;padding:120px 0 80px}
+.hero-inner{max-width:1300px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.3);padding:8px 18px;border-radius:30px;font-size:.85rem;color:var(--accent);margin-bottom:28px;animation:fadeInUp .8s ease both}
+.hero-h1{font-family:var(--font-main);font-size:clamp(2.5rem,5vw,4.2rem);font-weight:800;line-height:1.1;margin-bottom:24px;animation:fadeInUp .8s .1s ease both}
+.hero-h1 .grad{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-h1 .grad2{background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-p{color:var(--text2);font-size:1.1rem;line-height:1.8;margin-bottom:36px;animation:fadeInUp .8s .2s ease both}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;animation:fadeInUp .8s .3s ease both}
+.btn-primary{background:var(--grad1);color:#fff;border:none;padding:14px 28px;border-radius:12px;cursor:pointer;font-size:1rem;font-weight:600;transition:all .3s;font-family:inherit}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(108,99,255,.4)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);padding:14px 28px;border-radius:12px;cursor:pointer;font-size:1rem;font-weight:500;transition:all .3s;font-family:inherit}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,.05)}
+.hero-stats{display:flex;gap:36px;margin-top:48px;animation:fadeInUp .8s .4s ease both}
+.stat-item{text-align:center}
+.stat-num{font-family:var(--font-main);font-size:2rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.8rem;color:var(--text3);margin-top:4px}
+.hero-visual{position:relative;animation:fadeInRight .8s .3s ease both}
+.hero-card{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:var(--radius2);padding:28px;margin-bottom:16px;transition:transform .3s}
+.hero-card:hover{transform:translateY(-4px)}
+.hero-card-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.hero-card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.hero-card-title{font-weight:700;font-size:1rem}
+.hero-card-sub{font-size:.85rem;color:var(--text2);margin-top:3px}
+.progress-bar{background:rgba(255,255,255,.08);border-radius:4px;height:6px;margin-top:12px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:var(--grad1);transition:width 1.5s ease}
+.floating-badge{position:absolute;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:12px;padding:12px 18px;font-size:.85rem;font-weight:600;white-space:nowrap;animation:float 4s ease-in-out infinite}
+.floating-badge.b1{top:-20px;right:30px;animation-delay:0s;color:var(--accent3)}
+.floating-badge.b2{bottom:60px;left:-20px;animation-delay:1.5s;color:var(--accent2)}
+.floating-badge.b3{bottom:-10px;right:50px;animation-delay:3s;color:var(--accent4)}
+
+/* ===== ABOUT ===== */
+#about{padding:120px 0}
+.about-grid{display:grid;grid-template-columns:380px 1fr;gap:80px;align-items:start}
+.about-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:36px;text-align:center;position:sticky;top:100px}
+.avatar-wrap{position:relative;width:140px;height:140px;margin:0 auto 20px;cursor:pointer}
+.avatar-wrap img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--accent)}
+.avatar-edit{position:absolute;bottom:4px;right:4px;width:28px;height:28px;background:var(--accent);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:.75rem;cursor:pointer;color:#fff}
+.admin-mode .avatar-edit{display:flex}
+.avatar-default{width:100%;height:100%;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:800;color:#fff;font-family:var(--font-main)}
+.profile-name{font-family:var(--font-main);font-size:1.4rem;font-weight:800;margin-bottom:6px}
+.profile-title{color:var(--accent);font-size:.9rem;font-weight:600;margin-bottom:14px}
+.profile-bio{color:var(--text2);font-size:.9rem;line-height:1.7;margin-bottom:24px}
+.social-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.social-btn{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;text-decoration:none;transition:all .25s;border:1px solid var(--border)}
+.social-btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+.whatsapp-btn{width:100%;background:#25d366;color:#fff;border:none;padding:12px;border-radius:12px;cursor:pointer;font-size:.95rem;font-weight:600;transition:all .3s;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.whatsapp-btn:hover{opacity:.85;transform:translateY(-2px)}
+.about-content{}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px}
+.skill-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.skill-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.skill-name{font-size:.9rem;font-weight:600}
+.skill-pct{font-size:.85rem;color:var(--accent);font-weight:700}
+.timeline{margin-top:40px}
+.timeline-title{font-family:var(--font-main);font-size:1.2rem;font-weight:700;margin-bottom:20px}
+.timeline-item{display:flex;gap:18px;margin-bottom:24px;position:relative}
+.timeline-item::before{content:'';position:absolute;left:19px;top:36px;width:2px;height:calc(100% + 8px);background:var(--border);[dir="rtl"] &{left:auto;right:19px}}
+[dir="rtl"] .timeline-item::before{left:auto;right:19px}
+.tl-dot{width:40px;height:40px;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;position:relative;z-index:1}
+.tl-content{}
+.tl-year{font-size:.8rem;color:var(--accent);font-weight:700;margin-bottom:4px}
+.tl-role{font-weight:700;font-size:1rem;margin-bottom:4px}
+.tl-place{color:var(--text2);font-size:.88rem}
+
+/* ===== COURSES ===== */
+#courses{padding:120px 0;background:linear-gradient(180deg,transparent,rgba(108,99,255,.03),transparent)}
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
+.course-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;transition:all .35s;cursor:pointer;position:relative}
+.course-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:var(--shadow)}
+.course-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--bg2)}
+.course-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.course-card:hover .course-thumb img{transform:scale(1.05)}
+.course-thumb-default{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--grad1)}
+.course-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.4);opacity:0;transition:opacity .3s}
+.course-card:hover .course-play{opacity:1}
+.play-circle{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#000}
+.course-body{padding:20px}
+.course-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:600;background:rgba(108,99,255,.15);color:var(--accent);border:1px solid rgba(108,99,255,.2)}
+.course-title{font-family:var(--font-main);font-weight:700;font-size:1.05rem;margin-bottom:8px;line-height:1.4}
+.course-desc{color:var(--text2);font-size:.88rem;line-height:1.6;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.course-footer{display:flex;align-items:center;justify-content:space-between}
+.course-enroll{background:var(--grad1);color:#fff;border:none;padding:8px 18px;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;transition:all .3s;font-family:inherit}
+.course-enroll:hover{opacity:.85}
+.admin-actions{display:none;gap:6px}
+.admin-mode .admin-actions{display:flex}
+.btn-edit,.btn-del{padding:6px 12px;border-radius:8px;border:none;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .25s;font-family:inherit}
+.btn-edit{background:rgba(108,99,255,.15);color:var(--accent)}
+.btn-edit:hover{background:rgba(108,99,255,.3)}
+.btn-del{background:rgba(255,77,77,.1);color:#ff4d4d}
+.btn-del:hover{background:rgba(255,77,77,.25)}
+.add-card{border:2px dashed var(--border2);background:transparent;cursor:pointer;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;min-height:300px;border-radius:var(--radius2);transition:all .3s;color:var(--text2)}
+.admin-mode .add-card{display:flex}
+.add-card:hover{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,.05)}
+.add-icon{font-size:2.5rem}
+
+/* ===== BLOG ===== */
+#blog{padding:120px 0}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px}
+.blog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer;transition:all .35s}
+.blog-card:hover{transform:translateY(-6px);border-color:var(--accent2);box-shadow:0 8px 32px rgba(255,107,157,.12)}
+.blog-cover{aspect-ratio:16/9;overflow:hidden;background:var(--bg2);position:relative}
+.blog-cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.blog-card:hover .blog-cover img{transform:scale(1.05)}
+.blog-cover-default{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--grad3)}
+.blog-body{padding:22px}
+.blog-date{font-size:.78rem;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.blog-title{font-family:var(--font-main);font-weight:700;font-size:1.1rem;margin-bottom:10px;line-height:1.4}
+.blog-excerpt{color:var(--text2);font-size:.88rem;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.blog-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.read-more{color:var(--accent2);font-size:.88rem;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-family:inherit}
+
+/* ===== GALLERY ===== */
+#gallery{padding:120px 0;background:linear-gradient(180deg,transparent,rgba(0,212,170,.02),transparent)}
+.gallery-tabs{display:flex;gap:10px;margin-bottom:36px;flex-wrap:wrap}
+.g-tab{background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:8px 20px;border-radius:30px;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .25s;font-family:inherit}
+.g-tab.active{background:var(--grad1);border-color:transparent;color:#fff}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.gallery-item{border-radius:var(--radius);overflow:hidden;cursor:pointer;position:relative;aspect-ratio:1;background:var(--surface);border:1px solid var(--border);transition:all .3s}
+.gallery-item:hover{transform:scale(1.03);border-color:var(--accent3);box-shadow:0 8px 24px rgba(0,212,170,.15)}
+.gallery-item img,.gallery-item video{width:100%;height:100%;object-fit:cover}
+.gallery-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;font-size:1.5rem}
+.gallery-item:hover .gallery-overlay{opacity:1}
+.gallery-link-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;text-decoration:none;color:var(--text);aspect-ratio:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);transition:all .3s}
+.gallery-link-item:hover{border-color:var(--accent3);transform:translateY(-4px)}
+.gallery-link-icon{font-size:2rem}
+.gallery-link-title{font-size:.85rem;font-weight:600}
+
+/* ===== CONTACT ===== */
+#contact{padding:120px 0}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.contact-info{}
+.contact-cards{display:flex;flex-direction:column;gap:16px;margin-top:32px}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;align-items:center;gap:16px;transition:all .3s}
+.contact-card:hover{border-color:var(--accent);transform:translateX(4px)}
+[dir="rtl"] .contact-card:hover{transform:translateX(-4px)}
+.contact-card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.contact-card-text strong{font-size:.9rem;display:block;margin-bottom:3px}
+.contact-card-text span{font-size:.85rem;color:var(--text2)}
+.contact-form-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:36px}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:.88rem;font-weight:600;color:var(--text2);margin-bottom:8px}
+.form-input,.form-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-size:.95rem;font-family:inherit;transition:all .3s;outline:none}
+.form-input:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.1)}
+.form-textarea{min-height:120px;resize:vertical}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text3)}
+.submit-btn{width:100%;background:var(--grad1);color:#fff;border:none;padding:14px;border-radius:12px;cursor:pointer;font-size:1rem;font-weight:600;transition:all .3s;font-family:inherit}
+.submit-btn:hover{opacity:.85;transform:translateY(-2px)}
+
+/* ===== MODALS ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);max-width:700px;width:100%;max-height:90vh;overflow-y:auto;position:relative;animation:modalIn .35s ease}
+.modal-close{position:absolute;top:20px;right:20px;width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .25s;z-index:1}
+[dir="rtl"] .modal-close{right:auto;left:20px}
+.modal-close:hover{background:rgba(255,77,77,.15);border-color:#ff4d4d;color:#ff4d4d}
+.modal-img{width:100%;max-height:300px;object-fit:cover;border-radius:var(--radius2) var(--radius2) 0 0}
+.modal-body{padding:32px}
+.modal-body h2{font-family:var(--font-main);font-size:1.6rem;font-weight:800;margin-bottom:12px}
+.modal-body p{color:var(--text2);line-height:1.8}
+.modal-tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+
+/* ===== ADMIN PANEL ===== */
+#admin-panel{position:fixed;bottom:24px;right:24px;z-index:3000}
+[dir="rtl"] #admin-panel{right:auto;left:24px}
+.admin-fab{width:52px;height:52px;background:var(--grad1);border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;box-shadow:0 8px 24px rgba(108,99,255,.4);transition:all .3s;position:relative}
+.admin-fab:hover{transform:scale(1.1)}
+.admin-panel-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px;width:280px;position:absolute;bottom:64px;right:0;display:none;animation:fadeInUp .3s ease;box-shadow:var(--shadow2)}
+[dir="rtl"] .admin-panel-box{right:auto;left:0}
+.admin-panel-box.open{display:block}
+.admin-panel-title{font-family:var(--font-main);font-weight:700;font-size:1rem;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.admin-panel-title span{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.admin-opt-btn{width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.88rem;font-weight:500;margin-bottom:8px;transition:all .25s;display:flex;align-items:center;gap:10px;font-family:inherit}
+[dir="rtl"] .admin-opt-btn{text-align:right}
+.admin-opt-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,.05)}
+.admin-opt-btn.danger{color:#ff4d4d;border-color:rgba(255,77,77,.2)}
+.admin-opt-btn.danger:hover{background:rgba(255,77,77,.05);border-color:#ff4d4d}
+.logout-btn{background:rgba(255,77,77,.1);border-color:rgba(255,77,77,.2);color:#ff4d4d;margin-top:4px}
+
+/* ===== LOGIN MODAL ===== */
+#login-modal .modal-box{max-width:440px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .logo-text{font-family:var(--font-main);font-size:1.8rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.login-logo p{color:var(--text2);font-size:.9rem;margin-top:6px}
+.login-error{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.3);border-radius:10px;padding:10px 14px;color:#ff6b6b;font-size:.88rem;margin-bottom:16px;display:none}
+
+/* ===== EDIT FORM ===== */
+#edit-modal .modal-box{max-width:600px}
+.edit-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.edit-form-grid .form-group.full{grid-column:1/-1}
+
+/* ===== TOAST ===== */
+#toast-container{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:10px;align-items:center}
+.toast{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 24px;font-size:.9rem;font-weight:500;display:flex;align-items:center;gap:10px;animation:toastIn .35s ease,toastOut .35s ease 2.5s forwards;box-shadow:var(--shadow2);white-space:nowrap}
+.toast.success{border-color:var(--accent3);color:var(--accent3)}
+.toast.error{border-color:#ff4d4d;color:#ff4d4d}
+.toast.info{border-color:var(--accent);color:var(--accent)}
+
+/* ===== PROFILE EDIT ===== */
+#profile-modal .modal-box{max-width:560px}
+
+/* ===== SOCIAL EDIT ===== */
+.social-edit-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.social-edit-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;border-radius:8px;background:var(--surface);flex-shrink:0}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes modalIn{from{opacity:0;transform:scale(.92)translateY(20px)}to{opacity:1;transform:scale(1)translateY(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateY(20px)}}
+@keyframes counter{from{opacity:0}to{opacity:1}}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===== FOOTER ===== */
+footer{border-top:1px solid var(--border);padding:32px 0;position:relative;z-index:1}
+.footer-inner{max-width:1300px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:gap}
+.footer-copy{color:var(--text3);font-size:.85rem}
+.footer-logo{font-family:var(--font-main);font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:1.2rem}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .hero-inner,.about-grid,.contact-grid{grid-template-columns:1fr}
+  .hero-visual{order:-1}
+  .about-card{position:static;max-width:380px;margin:0 auto}
+}
+@media(max-width:768px){
+  .nav-links{display:none;position:fixed;top:72px;left:0;right:0;background:rgba(5,8,16,.97);backdrop-filter:blur(20px);flex-direction:column;padding:20px;border-bottom:1px solid var(--border);gap:4px}
+  .nav-links.mobile-open{display:flex}
+  .nav-links a{width:100%;padding:12px 16px}
+  .hamburger{display:flex}
+  .hero-inner{gap:40px;padding-top:60px}
+  .hero-stats{gap:20px}
+  .skills-grid{grid-template-columns:1fr}
+  .edit-form-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .section-wrapper{padding:0 20px}
+  .hero-btns{flex-direction:column}
+  .hero-btns button{width:100%}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* editable outline */
+.admin-mode [contenteditable="true"]{outline:2px dashed rgba(108,99,255,.4);outline-offset:3px;border-radius:4px}
+.admin-mode [contenteditable="true"]:focus{outline:2px solid var(--accent);background:rgba(108,99,255,.05)}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="scrollTo('#hero')">EduSphere</div>
+    <div class="nav-links" id="nav-links">
+      <a onclick="scrollTo('#about')" data-i18n="nav_about">About</a>
+      <a onclick="scrollTo('#courses')" data-i18n="nav_courses">Courses</a>
+      <a onclick="scrollTo('#blog')" data-i18n="nav_blog">Blog</a>
+      <a onclick="scrollTo('#gallery')" data-i18n="nav_gallery">Gallery</a>
+      <a onclick="scrollTo('#contact')" data-i18n="nav_contact">Contact</a>
+    </div>
+    <div class="nav-right">
+      <span class="admin-badge" id="admin-badge">⚡ Admin</span>
+      <button class="lang-btn" id="lang-btn" onclick="toggleLang()">🇸🇦 AR</button>
+      <button class="login-btn" id="login-btn" onclick="openLogin()" data-i18n="nav_login">Login</button>
+    </div>
+    <div class="hamburger" onclick="toggleMobileNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">🎓 <span data-i18n="hero_tag">Next-Gen Learning Platform</span></div>
+      <h1 class="hero-h1" id="hero-h1">
+        <span data-i18n="hero_h1a">Master New</span> <span class="grad" data-i18n="hero_h1b">Skills</span><br>
+        <span data-i18n="hero_h1c">Build Your</span> <span class="grad2" data-i18n="hero_h1d">Future</span>
+      </h1>
+      <p class="hero-p" data-i18n="hero_p">Premium courses, expert insights, and a community that pushes you further. Your transformation starts here.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollTo('#courses')" data-i18n="hero_cta1">Explore Courses</button>
+        <button class="btn-outline" onclick="scrollTo('#about')" data-i18n="hero_cta2">About Me</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num" data-count="2400">0</div>
+          <div class="stat-label" data-i18n="stat1">Students</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-count="48">0</div>
+          <div class="stat-label" data-i18n="stat2">Courses</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-count="98">0</div>
+          <div class="stat-label" data-i18n="stat3">% Satisfaction</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div style="position:relative;padding:20px 20px 20px 0">
+        <div class="hero-card reveal" style="background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--glass-border)">
+          <div class="hero-card-top">
+            <div class="hero-card-icon" style="background:rgba(108,99,255,.2)">🚀</div>
+            <div>
+              <div class="hero-card-title" data-i18n="hcard1_title">Advanced JavaScript</div>
+              <div class="hero-card-sub" data-i18n="hcard1_sub">12 modules · 48h of content</div>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text3);margin-top:6px"><span data-i18n="progress">Progress</span><span>72%</span></div>
+        </div>
+        <div class="hero-card reveal" style="background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--glass-border)">
+          <div class="hero-card-top">
+            <div class="hero-card-icon" style="background:rgba(0,212,170,.15)">🎨</div>
+            <div>
+              <div class="hero-card-title" data-i18n="hcard2_title">UI/UX Design Systems</div>
+              <div class="hero-card-sub" data-i18n="hcard2_sub">8 modules · 32h of content</div>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:45%;background:var(--grad2)"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text3);margin-top:6px"><span data-i18n="progress">Progress</span><span>45%</span></div>
+        </div>
+        <div class="floating-badge b1">✨ <span data-i18n="badge1">New Courses Added!</span></div>
+        <div class="floating-badge b2">🏆 <span data-i18n="badge2">Top Rated</span></div>
+        <div class="floating-badge b3">🔴 <span data-i18n="badge3">Live Session</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-wrapper">
+    <div class="about-grid">
+      <div class="about-card reveal">
+        <div class="avatar-wrap" onclick="adminOnly(editAvatar)">
+          <div id="avatar-display" class="avatar-default">A</div>
+          <div class="avatar-edit">✏️</div>
+        </div>
+        <div class="profile-name" id="profile-name" contenteditable="false">Alex Morgan</div>
+        <div class="profile-title" id="profile-title" contenteditable="false" data-i18n-default="profile_title">Full-Stack Developer & Educator</div>
+        <div class="profile-bio" id="profile-bio" contenteditable="false">Passionate educator with 8+ years of experience in software development and design. Helping thousands of students transform their careers through practical, project-based learning.</div>
+        <div class="social-links" id="social-links">
+          <a class="social-btn" id="soc-instagram" href="#" target="_blank" title="Instagram" style="color:#e1306c">📸</a>
+          <a class="social-btn" id="soc-facebook" href="#" target="_blank" title="Facebook" style="color:#1877f2">📘</a>
+          <a class="social-btn" id="soc-youtube" href="#" target="_blank" title="YouTube" style="color:#ff0000">▶️</a>
+          <a class="social-btn" id="soc-tiktok" href="#" target="_blank" title="TikTok" style="color:#00f2ea">🎵</a>
+          <a class="social-btn" id="soc-linkedin" href="#" target="_blank" title="LinkedIn" style="color:#0077b5">💼</a>
+        </div>
+        <button class="whatsapp-btn" id="wa-btn" onclick="openWhatsApp()">
+          💬 <span data-i18n="wa_btn">Chat on WhatsApp</span>
+        </button>
+        <button class="btn-edit" style="width:100%;margin-top:10px;display:none" id="edit-profile-btn" onclick="openProfileEdit()" data-i18n="edit_profile">✏️ Edit Profile</button>
+      </div>
+      <div class="about-content">
+        <div class="section-head reveal">
+          <div class="section-label" data-i18n="about_label">About Me</div>
+          <h2 class="section-title"><span data-i18n="about_title1">Turning</span> <span data-i18n="about_title2">Knowledge</span> <br><span data-i18n="about_title3">Into Real</span> <span class="span" style="background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent" data-i18n="about_title4">Results</span></h2>
+          <p class="section-desc" id="about-long" contenteditable="false">I believe that great education changes lives. My approach combines deep technical expertise with clear, engaging teaching methods. Every course I create is designed to take you from zero to production-ready — with real projects you can show to employers.</p>
+        </div>
+        <div class="skills-grid reveal" id="skills-container"></div>
+        <div class="timeline reveal">
+          <div class="timeline-title" data-i18n="tl_title">Experience & Education</div>
+          <div id="timeline-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section id="courses">
+  <div class="section-wrapper">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="courses_label">Courses</div>
+      <h2 class="section-title"><span data-i18n="courses_title1">Featured</span> <span class="span" style="background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent" data-i18n="courses_title2">Courses</span></h2>
+      <p class="section-desc" data-i18n="courses_desc">Hand-crafted learning experiences designed for real-world results.</p>
+    </div>
+    <div class="courses-grid" id="courses-grid">
+      <div class="add-card" onclick="openAddCourse()">
+        <div class="add-icon">➕</div>
+        <div style="font-weight:600" data-i18n="add_course">Add New Course</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog">
+  <div class="section-wrapper">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="blog_label">Blog</div>
+      <h2 class="section-title"><span data-i18n="blog_title1">Latest</span> <span class="span" style="background:var(--grad3);-webkit-background-clip:text;-webkit-text-fill-color:transparent" data-i18n="blog_title2">Articles</span></h2>
+      <p class="section-desc" data-i18n="blog_desc">Insights, tutorials, and thoughts on technology and education.</p>
+    </div>
+    <div class="blog-grid" id="blog-grid">
+      <div class="add-card" onclick="openAddBlog()">
+        <div class="add-icon">✍️</div>
+        <div style="font-weight:600" data-i18n="add_blog">Write New Article</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-wrapper">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="gallery_label">Gallery</div>
+      <h2 class="section-title"><span data-i18n="gallery_title1">Media</span> <span class="span" style="background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent" data-i18n="gallery_title2">Gallery</span></h2>
+    </div>
+    <div class="gallery-tabs">
+      <button class="g-tab active" onclick="filterGallery('all')" data-i18n="g_all">All</button>
+      <button class="g-tab" onclick="filterGallery('image')" data-i18n="g_images">Images</button>
+      <button class="g-tab" onclick="filterGallery('video')" data-i18n="g_videos">Videos</button>
+      <button class="g-tab" onclick="filterGallery('link')" data-i18n="g_links">Links</button>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+    <div style="margin-top:20px;display:none" id="add-gallery-wrap">
+      <button class="btn-edit" style="padding:12px 24px;font-size:.9rem" onclick="openAddGallery()">➕ <span data-i18n="add_media">Add Media</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-wrapper">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="contact_label">Contact</div>
+      <h2 class="section-title"><span data-i18n="contact_title1">Get In</span> <span class="span" style="background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent" data-i18n="contact_title2">Touch</span></h2>
+      <p class="section-desc" data-i18n="contact_desc">Have a question or want to collaborate? I'd love to hear from you.</p>
+    </div>
+    <div class="contact-grid reveal">
+      <div class="contact-info">
+        <div class="contact-cards">
+          <div class="contact-card"><div class="contact-card-icon" style="background:rgba(108,99,255,.15)">📧</div><div class="contact-card-text"><strong data-i18n="c_email">Email</strong><span id="contact-email" contenteditable="false">hello@edusphere.com</span></div></div>
+          <div class="contact-card"><div class="contact-card-icon" style="background:rgba(0,212,170,.15)">📱</div><div class="contact-card-text"><strong data-i18n="c_phone">Phone</strong><span id="contact-phone" contenteditable="false">+1 (555) 123-4567</span></div></div>
+          <div class="contact-card"><div class="contact-card-icon" style="background:rgba(255,179,71,.15)">📍</div><div class="contact-card-text"><strong data-i18n="c_location">Location</strong><span id="contact-location" contenteditable="false">San Francisco, CA</span></div></div>
+        </div>
+      </div>
+      <div class="contact-form-wrap">
+        <div class="form-group"><label class="form-label" data-i18n="f_name">Your Name</label><input class="form-input" type="text" id="f-name" data-i18n-ph="f_name_ph" placeholder="John Doe"></div>
+        <div class="form-group"><label class="form-label" data-i18n="f_email">Email Address</label><input class="form-input" type="email" id="f-email" placeholder="john@email.com"></div>
+        <div class="form-group"><label class="form-label" data-i18n="f_subject">Subject</label><input class="form-input" type="text" id="f-subject" data-i18n-ph="f_subject_ph" placeholder="Course inquiry..."></div>
+        <div class="form-group"><label class="form-label" data-i18n="f_msg">Message</label><textarea class="form-textarea" id="f-msg" data-i18n-ph="f_msg_ph" placeholder="Your message here..."></textarea></div>
+        <button class="submit-btn" onclick="sendMessage()" data-i18n="f_send">Send Message 🚀</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">EduSphere</div>
+    <div class="footer-copy" data-i18n="footer_copy">© 2025 EduSphere. Crafted with ❤️</div>
+  </div>
+</footer>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" style="display:none">
+  <button class="admin-fab" onclick="toggleAdminBox()">⚙️</button>
+  <div class="admin-panel-box" id="admin-box">
+    <div class="admin-panel-title">⚡ <span data-i18n="admin_panel">Admin Panel</span></div>
+    <button class="admin-opt-btn" onclick="openProfileEdit()">👤 <span data-i18n="edit_profile">Edit Profile</span></button>
+    <button class="admin-opt-btn" onclick="openSocialEdit()">🔗 <span data-i18n="edit_social">Edit Social Links</span></button>
+    <button class="admin-opt-btn" onclick="openAddCourse()">🎓 <span data-i18n="add_course">Add Course</span></button>
+    <button class="admin-opt-btn" onclick="openAddBlog()">✍️ <span data-i18n="add_blog">Add Blog Post</span></button>
+    <button class="admin-opt-btn" onclick="openAddGallery()">🖼️ <span data-i18n="add_media">Add Media</span></button>
+    <button class="admin-opt-btn" onclick="toggleContentEdit()">✏️ <span data-i18n="toggle_edit">Toggle Text Edit</span></button>
+    <button class="admin-opt-btn danger" onclick="resetAll()">🗑️ <span data-i18n="reset_data">Reset All Data</span></button>
+    <button class="admin-opt-btn logout-btn" onclick="logout()">🚪 <span data-i18n="logout">Logout</span></button>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal-box" style="max-width:440px">
+    <button class="modal-close" onclick="closeModal('login-modal')">✕</button>
+    <div class="modal-body">
+      <div class="login-logo">
+        <div class="logo-text">EduSphere</div>
+        <p data-i18n="login_sub">Sign in to access admin features</p>
+      </div>
+      <div class="login-error" id="login-error" data-i18n="login_error">Invalid username or password</div>
+      <div class="form-group"><label class="form-label" data-i18n="l_user">Username</label><input class="form-input" type="text" id="l-user" placeholder="admin"></div>
+      <div class="form-group"><label class="form-label" data-i18n="l_pass">Password</label><input class="form-input" type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="submit-btn" onclick="doLogin()" data-i18n="login_btn">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- COURSE MODAL -->
+<div class="modal-overlay" id="course-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('course-modal')">✕</button>
+    <img id="cm-img" class="modal-img" src="" alt="" style="display:none">
+    <div class="modal-body">
+      <div class="modal-tags" id="cm-tags"></div>
+      <h2 id="cm-title"></h2>
+      <p id="cm-desc" style="margin-bottom:20px"></p>
+      <div id="cm-video" style="margin-bottom:20px"></div>
+      <button class="btn-primary" style="font-family:inherit;padding:12px 24px" onclick="closeModal('course-modal')" data-i18n="enroll_now">🎓 Enroll Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG MODAL -->
+<div class="modal-overlay" id="blog-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('blog-modal')">✕</button>
+    <img id="bm-img" class="modal-img" src="" alt="" style="display:none">
+    <div class="modal-body">
+      <div style="font-size:.85rem;color:var(--text3);margin-bottom:10px" id="bm-date"></div>
+      <h2 id="bm-title"></h2>
+      <p id="bm-content" style="margin-top:16px;white-space:pre-wrap"></p>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL (Courses & Blog) -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal-box" style="max-width:600px">
+    <button class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+    <div class="modal-body">
+      <h2 id="edit-modal-title" style="margin-bottom:24px"></h2>
+      <div id="edit-modal-body"></div>
+      <div style="display:flex;gap:12px;margin-top:20px">
+        <button class="submit-btn" onclick="saveEditModal()" id="save-edit-btn" data-i18n="save">Save</button>
+        <button class="btn-outline" style="font-family:inherit;padding:14px 20px;border-radius:12px" onclick="closeModal('edit-modal')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal-box" style="max-width:560px">
+    <button class="modal-close" onclick="closeModal('profile-modal')">✕</button>
+    <div class="modal-body">
+      <h2 style="margin-bottom:24px" data-i18n="edit_profile_title">Edit Profile</h2>
+      <div class="form-group"><label class="form-label" data-i18n="p_name">Display Name</label><input class="form-input" id="p-name" type="text"></div>
+      <div class="form-group"><label class="form-label" data-i18n="p_title">Title / Role</label><input class="form-input" id="p-title" type="text"></div>
+      <div class="form-group"><label class="form-label" data-i18n="p_bio">Short Bio</label><textarea class="form-textarea" id="p-bio" style="min-height:80px"></textarea></div>
+      <div class="form-group"><label class="form-label" data-i18n="p_about">Full About Text</label><textarea class="form-textarea" id="p-about" style="min-height:100px"></textarea></div>
+      <div class="form-group"><label class="form-label" data-i18n="p_whatsapp">WhatsApp Number (with country code)</label><input class="form-input" id="p-whatsapp" type="text" placeholder="+1234567890"></div>
+      <div class="form-group"><label class="form-label" data-i18n="p_email_c">Contact Email</label><input class="form-input" id="p-email-c" type="text"></div>
+      <div class="form-group"><label class="form-label" data-i18n="p_phone">Contact Phone</label><input class="form-input" id="p-phone" type="text"></div>
+      <div class="form-group"><label class="form-label" data-i18n="p_location">Location</label><input class="form-input" id="p-location" type="text"></div>
+      <div style="display:flex;gap:12px">
+        <button class="submit-btn" onclick="saveProfile()" data-i18n="save">Save Profile</button>
+        <button class="btn-outline" style="font-family:inherit;padding:14px 20px;border-radius:12px" onclick="closeModal('profile-modal')" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SOCIAL MODAL -->
+<div class="modal-overlay" id="social-modal">
+  <div class="modal-box" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('social-modal')">✕</button>
+    <div class="modal-body">
+      <h2 style="margin-bottom:24px" data-i18n="edit_social_title">Edit Social Links</h2>
+      <div id="social-edit-body"></div>
+      <button class="submit-btn" onclick="saveSocials()" data-i18n="save">Save Links</button>
+    </div>
+  </div>
+</div>
+
+<!-- GALLERY MODAL -->
+<div class="modal-overlay" id="gallery-view-modal">
+  <div class="modal-box" style="max-width:800px">
+    <button class="modal-close" onclick="closeModal('gallery-view-modal')">✕</button>
+    <div class="modal-body" style="padding:20px">
+      <div id="gallery-view-content"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ===========================
+// DATA
+// ===========================
+const DEFAULTS = {
+  profile: {
+    name: 'Alex Morgan',
+    title: 'Full-Stack Developer & Educator',
+    bio: 'Passionate educator with 8+ years of experience in software development and design. Helping thousands of students transform their careers.',
+    about: 'I believe that great education changes lives. My approach combines deep technical expertise with clear, engaging teaching methods. Every course I create is designed to take you from zero to production-ready — with real projects you can show to employers.',
+    avatar: null,
+    whatsapp: '+15551234567',
+    email: 'hello@edusphere.com',
+    phone: '+1 (555) 123-4567',
+    location: 'San Francisco, CA'
+  },
+  socials: {
+    instagram: 'https://instagram.com',
+    facebook: 'https://facebook.com',
+    youtube: 'https://youtube.com',
+    tiktok: 'https://tiktok.com',
+    linkedin: 'https://linkedin.com'
+  },
+  skills: [
+    {name:'JavaScript',pct:92},{name:'React / Next.js',pct:88},
+    {name:'UI/UX Design',pct:80},{name:'Node.js',pct:85},
+    {name:'Python',pct:75},{name:'Teaching',pct:95}
+  ],
+  timeline: [
+    {year:'2020–Present',role:'Senior Educator & Content Creator',place:'EduSphere Platform',icon:'🎓'},
+    {year:'2017–2020',role:'Senior Full-Stack Developer',place:'TechCorp Inc.',icon:'💻'},
+    {year:'2014–2017',role:'B.Sc. Computer Science',place:'Stanford University',icon:'🏛️'}
+  ],
+  courses: [
+    {id:1,title:'Advanced JavaScript Mastery',desc:'Deep-dive into modern JS: closures, async/await, design patterns, and performance optimization. Build 5 real-world projects.',tags:['JavaScript','Advanced'],thumb:'',video:'https://www.youtube.com/watch?v=dQw4w9WgXcQ'},
+    {id:2,title:'UI/UX Design Systems',desc:'Create scalable design systems from scratch. Master Figma, component libraries, and design tokens for production apps.',tags:['Design','Figma'],thumb:'',video:''},
+    {id:3,title:'Full-Stack with React & Node',desc:'Build complete web applications with React, Express, MongoDB and deploy to production with CI/CD pipelines.',tags:['React','Node.js','Full-Stack'],thumb:'',video:''}
+  ],
+  blog: [
+    {id:1,title:'The Future of Online Education in 2025',excerpt:'Exploring how AI is reshaping learning experiences and what educators need to know about the next decade of EdTech.',content:'Online education is undergoing a profound transformation. Artificial Intelligence, personalized learning paths, and immersive technologies are converging to create experiences that rival — and in some ways surpass — traditional classroom education.\n\nThe key shift we\'re seeing is from content delivery to adaptive learning. Instead of one-size-fits-all curricula, AI-powered platforms can identify knowledge gaps in real time and adjust the learning path accordingly.\n\nFor educators, this means focusing less on content creation and more on mentorship, community building, and creating challenging assessments that AI cannot easily replicate.',date:'March 15, 2025',cover:''},
+    {id:2,title:'10 JavaScript Patterns Every Developer Must Know',excerpt:'From module patterns to observer and factory patterns — these timeless patterns will make your code more maintainable and scalable.',content:'Design patterns are reusable solutions to commonly occurring problems in software design. While they\'re not a silver bullet, understanding them will dramatically improve your code quality.\n\n1. Module Pattern — encapsulates private state\n2. Observer Pattern — event-driven architecture\n3. Factory Pattern — flexible object creation\n4. Singleton — single instance guarantee\n5. Strategy — interchangeable algorithms\n\nMastering these five will put you ahead of 90% of developers.',date:'February 28, 2025',cover:''}
+  ],
+  gallery: [
+    {id:1,type:'link',title:'YouTube Channel',url:'https://youtube.com',icon:'▶️'},
+    {id:2,type:'link',title:'GitHub Projects',url:'https://github.com',icon:'⚡'},
+    {id:3,type:'link',title:'Portfolio Site',url:'#',icon:'🌐'}
+  ]
+};
+
+let data = loadData();
+let lang = localStorage.getItem('lang') || 'en';
+let isAdmin = false;
+let editContext = null;
+let contentEditable = false;
+let currentGalleryFilter = 'all';
+
+function loadData(){
+  try{
+    const d = localStorage.getItem('edusphere_data');
+    return d ? JSON.parse(d) : JSON.parse(JSON.stringify(DEFAULTS));
+  }catch(e){return JSON.parse(JSON.stringify(DEFAULTS))}
+}
+function saveData(){
+  localStorage.setItem('edusphere_data', JSON.stringify(data));
+}
+function resetAll(){
+  if(!confirm('Reset all data to defaults?')) return;
+  data = JSON.parse(JSON.stringify(DEFAULTS));
+  saveData();
+  location.reload();
+}
+
+// ===========================
+// i18n
+// ===========================
+const i18n = {
+  en:{
+    nav_about:'About',nav_courses:'Courses',nav_blog:'Blog',nav_gallery:'Gallery',nav_contact:'Contact',nav_login:'Login',
+    hero_tag:'Next-Gen Learning Platform',hero_h1a:'Master New',hero_h1b:'Skills',hero_h1c:'Build Your',hero_h1d:'Future',
+    hero_p:'Premium courses, expert insights, and a community that pushes you further. Your transformation starts here.',
+    hero_cta1:'Explore Courses',hero_cta2:'About Me',
+    stat1:'Students',stat2:'Courses',stat3:'% Satisfaction',
+    badge1:'New Courses Added!',badge2:'Top Rated',badge3:'Live Session',
+    progress:'Progress',hcard1_title:'Advanced JavaScript',hcard1_sub:'12 modules · 48h of content',
+    hcard2_title:'UI/UX Design Systems',hcard2_sub:'8 modules · 32h of content',
+    about_label:'About Me',about_title1:'Turning',about_title2:'Knowledge',about_title3:'Into Real',about_title4:'Results',
+    tl_title:'Experience & Education',
+    courses_label:'Courses',courses_title1:'Featured',courses_title2:'Courses',courses_desc:'Hand-crafted learning experiences designed for real-world results.',
+    blog_label:'Blog',blog_title1:'Latest',blog_title2:'Articles',blog_desc:'Insights, tutorials, and thoughts on technology and education.',
+    gallery_label:'Gallery',gallery_title1:'Media',gallery_title2:'Gallery',
+    g_all:'All',g_images:'Images',g_videos:'Videos',g_links:'Links',
+    contact_label:'Contact',contact_title1:'Get In',contact_title2:'Touch',contact_desc:'Have a question or want to collaborate? I\'d love to hear from you.',
+    c_email:'Email',c_phone:'Phone',c_location:'Location',
+    f_name:'Your Name',f_name_ph:'John Doe',f_email:'Email Address',f_subject:'Subject',f_subject_ph:'Course inquiry...',f_msg:'Message',f_msg_ph:'Your message here...',f_send:'Send Message 🚀',
+    wa_btn:'Chat on WhatsApp',edit_profile:'✏️ Edit Profile',
+    admin_panel:'Admin Panel',edit_social:'Edit Social Links',add_course:'Add New Course',add_blog:'Write New Article',add_media:'Add Media',toggle_edit:'Toggle Text Edit',reset_data:'Reset All Data',logout:'Logout',
+    login_sub:'Sign in to access admin features',login_error:'Invalid username or password',l_user:'Username',l_pass:'Password',login_btn:'Sign In',
+    enroll_now:'🎓 Enroll Now',read_more:'Read More →',
+    edit_profile_title:'Edit Profile',p_name:'Display Name',p_title:'Title / Role',p_bio:'Short Bio',p_about:'Full About Text',p_whatsapp:'WhatsApp Number',p_email_c:'Contact Email',p_phone:'Contact Phone',p_location:'Location',
+    edit_social_title:'Edit Social Links',save:'Save',cancel:'Cancel',
+    footer_copy:'© 2025 EduSphere. Crafted with ❤️',
+    course_title_label:'Course Title',course_desc_label:'Description',course_tags_label:'Tags (comma separated)',course_thumb_label:'Thumbnail Image',course_video_label:'Video Preview URL',
+    blog_title_label:'Article Title',blog_excerpt_label:'Short Excerpt',blog_content_label:'Full Content',blog_cover_label:'Cover Image',
+    gallery_type_label:'Media Type',gallery_title_label:'Title',gallery_url_label:'URL / Link',gallery_icon_label:'Icon (emoji)',gallery_img_label:'Upload Image',
+    toast_saved:'✓ Saved successfully',toast_sent:'📨 Message sent!',toast_deleted:'🗑️ Deleted',toast_login:'Welcome back, Admin!',toast_logout:'Logged out'
+  },
+  ar:{
+    nav_about:'عني',nav_courses:'الكورسات',nav_blog:'المدونة',nav_gallery:'المعرض',nav_contact:'تواصل',nav_login:'دخول',
+    hero_tag:'منصة تعليم الجيل القادم',hero_h1a:'أتقن',hero_h1b:'مهارات جديدة',hero_h1c:'ابنِ',hero_h1d:'مستقبلك',
+    hero_p:'كورسات متميزة، رؤى خبراء، ومجتمع يدفعك للأمام. تحولك يبدأ هنا.',
+    hero_cta1:'استكشف الكورسات',hero_cta2:'عني',
+    stat1:'طالب',stat2:'كورس',stat3:'% رضا',
+    badge1:'!كورسات جديدة',badge2:'الأعلى تقييماً',badge3:'جلسة مباشرة',
+    progress:'التقدم',hcard1_title:'جافاسكريبت المتقدم',hcard1_sub:'١٢ وحدة · ٤٨ ساعة محتوى',
+    hcard2_title:'تصميم أنظمة UI/UX',hcard2_sub:'٨ وحدات · ٣٢ ساعة محتوى',
+    about_label:'عني',about_title1:'تحويل',about_title2:'المعرفة',about_title3:'إلى نتائج',about_title4:'حقيقية',
+    tl_title:'الخبرة والتعليم',
+    courses_label:'الكورسات',courses_title1:'الكورسات',courses_title2:'المميزة',courses_desc:'تجارب تعليمية مصممة للنتائج الواقعية.',
+    blog_label:'المدونة',blog_title1:'أحدث',blog_title2:'المقالات',blog_desc:'رؤى ودروس وأفكار حول التكنولوجيا والتعليم.',
+    gallery_label:'المعرض',gallery_title1:'معرض',gallery_title2:'الوسائط',
+    g_all:'الكل',g_images:'الصور',g_videos:'الفيديوهات',g_links:'الروابط',
+    contact_label:'تواصل',contact_title1:'تواصل',contact_title2:'معنا',contact_desc:'هل لديك سؤال أو تريد التعاون؟ يسعدني سماعك.',
+    c_email:'البريد الإلكتروني',c_phone:'الهاتف',c_location:'الموقع',
+    f_name:'الاسم',f_name_ph:'محمد أحمد',f_email:'البريد الإلكتروني',f_subject:'الموضوع',f_subject_ph:'استفسار عن الكورس...',f_msg:'الرسالة',f_msg_ph:'اكتب رسالتك هنا...',f_send:'إرسال الرسالة 🚀',
+    wa_btn:'تواصل عبر واتساب',edit_profile:'✏️ تعديل الملف الشخصي',
+    admin_panel:'لوحة الإدارة',edit_social:'تعديل روابط السوشيال',add_course:'إضافة كورس جديد',add_blog:'كتابة مقال جديد',add_media:'إضافة وسائط',toggle_edit:'تبديل تحرير النص',reset_data:'إعادة تعيين البيانات',logout:'تسجيل الخروج',
+    login_sub:'سجل دخولك للوصول إلى ميزات الإدارة',login_error:'اسم المستخدم أو كلمة المرور غير صحيحة',l_user:'اسم المستخدم',l_pass:'كلمة المرور',login_btn:'تسجيل الدخول',
+    enroll_now:'🎓 التسجيل الآن',read_more:'اقرأ المزيد →',
+    edit_profile_title:'تعديل الملف الشخصي',p_name:'الاسم المعروض',p_title:'المسمى الوظيفي',p_bio:'نبذة قصيرة',p_about:'نص عني الكامل',p_whatsapp:'رقم واتساب (مع كود الدولة)',p_email_c:'البريد للتواصل',p_phone:'رقم الهاتف',p_location:'الموقع',
+    edit_social_title:'تعديل روابط السوشيال',save:'حفظ',cancel:'إلغاء',
+    footer_copy:'© ٢٠٢٥ EduSphere. صُنع بـ ❤️',
+    course_title_label:'عنوان الكورس',course_desc_label:'الوصف',course_tags_label:'التصنيفات (مفصولة بفواصل)',course_thumb_label:'صورة الغلاف',course_video_label:'رابط الفيديو التجريبي',
+    blog_title_label:'عنوان المقال',blog_excerpt_label:'مقتطف قصير',blog_content_label:'المحتوى الكامل',blog_cover_label:'صورة الغلاف',
+    gallery_type_label:'نوع الوسائط',gallery_title_label:'العنوان',gallery_url_label:'الرابط',gallery_icon_label:'أيقونة (إيموجي)',gallery_img_label:'رفع صورة',
+    toast_saved:'✓ تم الحفظ بنجاح',toast_sent:'📨 تم الإرسال!',toast_deleted:'🗑️ تم الحذف',toast_login:'!أهلاً بك، مشرف',toast_logout:'تم تسجيل الخروج'
+  }
+};
+
+function t(key){return (i18n[lang]||i18n.en)[key]||(i18n.en[key]||key)}
+
+function applyTranslations(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(el.getAttribute('contenteditable')==='true') return;
+    el.textContent=t(k);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    el.placeholder=t(el.getAttribute('data-i18n-ph'));
+  });
+}
+
+function toggleLang(){
+  lang = lang==='en'?'ar':'en';
+  localStorage.setItem('lang',lang);
+  const html=document.documentElement;
+  html.setAttribute('lang',lang);
+  html.setAttribute('dir',lang==='ar'?'rtl':'ltr');
+  document.getElementById('lang-btn').textContent=lang==='ar'?'🇬🇧 EN':'🇸🇦 AR';
+  applyTranslations();
+}
+
+// ===========================
+// BG CANVAS
+// ===========================
+(function initCanvas(){
+  const canvas=document.getElementById('bg-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,orbs=[];
+  function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
+  function createOrbs(){
+    orbs=[];
+    const configs=[
+      {x:.15,y:.2,r:300,c:[108,99,255]},{x:.85,y:.1,r:250,c:[255,107,157]},
+      {x:.5,y:.7,r:350,c:[0,212,170]},{x:.9,y:.85,r:200,c:[255,179,71]},
+      {x:.05,y:.8,r:220,c:[108,99,255]}
+    ];
+    configs.forEach(c=>{
+      orbs.push({x:c.x*W,y:c.y*H,r:c.r,color:c.c,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,ox:c.x*W,oy:c.y*H});
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    orbs.forEach(o=>{
+      o.x+=o.vx;o.y+=o.vy;
+      if(Math.abs(o.x-o.ox)>60)o.vx*=-1;
+      if(Math.abs(o.y-o.oy)>60)o.vy*=-1;
+      const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+      g.addColorStop(0,`rgba(${o.color.join(',')},0.07)`);
+      g.addColorStop(1,`rgba(${o.color.join(',')},0)`);
+      ctx.fillStyle=g;
+      ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();createOrbs();draw();
+  window.addEventListener('resize',()=>{resize();createOrbs();});
+})();
+
+// ===========================
+// NAV
+// ===========================
+window.addEventListener('scroll',()=>{
+  document.getElementById('main-nav').classList.toggle('scrolled',scrollY>50);
+});
+function scrollTo(id){
+  document.querySelector(id).scrollIntoView({behavior:'smooth'});
+  document.getElementById('nav-links').classList.remove('mobile-open');
+}
+function toggleMobileNav(){
+  document.getElementById('nav-links').classList.toggle('mobile-open');
+}
+
+// ===========================
+// COUNTERS
+// ===========================
+function animateCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target=+el.getAttribute('data-count');
+    let current=0;
+    const step=target/60;
+    const t=setInterval(()=>{
+      current=Math.min(current+step,target);
+      el.textContent=Math.floor(current).toLocaleString()+(target===98?'':'+');
+      if(current>=target)clearInterval(t);
+    },20);
+  });
+}
+let countersStarted=false;
+const counterObs=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting&&!countersStarted){countersStarted=true;animateCounters();}
+},{threshold:.3});
+counterObs.observe(document.getElementById('hero'));
+
+// ===========================
+// REVEAL ON SCROLL
+// ===========================
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObs.unobserve(e.target);}});
+},{threshold:.1});
+function observeReveals(){
+  document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+}
+
+// ===========================
+// TOAST
+// ===========================
+function toast(msg,type='success'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// ===========================
+// AUTH
+// ===========================
+function openLogin(){openModal('login-modal');}
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value.trim();
+  if(u==='admin'&&p==='admin123'){
+    isAdmin=true;
+    document.body.classList.add('admin-mode');
+    document.getElementById('admin-panel').style.display='block';
+    document.getElementById('admin-badge').style.display='inline-flex';
+    document.getElementById('login-btn').style.display='none';
+    document.getElementById('edit-profile-btn').style.display='block';
+    document.getElementById('add-gallery-wrap').style.display='block';
+    closeModal('login-modal');
+    toast(t('toast_login'),'success');
+  }else{
+    document.getElementById('login-error').style.display='block';
+  }
+}
+function logout(){
+  isAdmin=false;
+  document.body.classList.remove('admin-mode');
+  document.getElementById('admin-panel').style.display='none';
+  document.getElementById('admin-badge').style.display='none';
+  document.getElementById('login-btn').style.display='flex';
+  document.getElementById('edit-profile-btn').style.display='none';
+  document.getElementById('add-gallery-wrap').style.display='none';
+  disableContentEdit();
+  toast(t('toast_logout'),'info');
+  document.getElementById('admin-box').classList.remove('open');
+}
+function adminOnly(fn){if(isAdmin)fn();else toast('Login as admin first','error');}
+
+// ===========================
+// MODALS
+// ===========================
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open').forEach(m=>closeModal(m.id));});
+
+function toggleAdminBox(){document.getElementById('admin-box').classList.toggle('open');}
+
+// ===========================
+// PROFILE
+// ===========================
+function renderProfile(){
+  const p=data.profile;
+  document.getElementById('profile-name').textContent=p.name;
+  document.getElementById('profile-title').textContent=p.title;
+  document.getElementById('profile-bio').textContent=p.bio;
+  document.getElementById('about-long').textContent=p.about;
+  document.getElementById('contact-email').textContent=p.email;
+  document.getElementById('contact-phone').textContent=p.phone;
+  document.getElementById('contact-location').textContent=p.location;
+  const av=document.getElementById('avatar-display');
+  if(p.avatar){av.innerHTML=`<img src="${p.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`}
+  else{av.className='avatar-default';av.textContent=p.name[0].toUpperCase();}
+}
+
+function editAvatar(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      data.profile.avatar=ev.target.result;
+      saveData();renderProfile();toast(t('toast_saved'));
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+}
+
+function openProfileEdit(){
+  const p=data.profile;
+  document.getElementById('p-name').value=p.name;
+  document.getElementById('p-title').value=p.title;
+  document.getElementById('p-bio').value=p.bio;
+  document.getElementById('p-about').value=p.about;
+  document.getElementById('p-whatsapp').value=p.whatsapp||'';
+  document.getElementById('p-email-c').value=p.email;
+  document.getElementById('p-phone').value=p.phone;
+  document.getElementById('p-location').value=p.location;
+  openModal('profile-modal');
+}
+function saveProfile(){
+  data.profile.name=document.getElementById('p-name').value;
+  data.profile.title=document.getElementById('p-title').value;
+  data.profile.bio=document.getElementById('p-bio').value;
+  data.profile.about=document.getElementById('p-about').value;
+  data.profile.whatsapp=document.getElementById('p-whatsapp').value;
+  data.profile.email=document.getElementById('p-email-c').value;
+  data.profile.phone=document.getElementById('p-phone').value;
+  data.profile.location=document.getElementById('p-location').value;
+  saveData();renderProfile();closeModal('profile-modal');toast(t('toast_saved'));
+}
+function openWhatsApp(){
+  const num=(data.profile.whatsapp||'').replace(/\D/g,'');
+  window.open(`https://wa.me/${num}`,'_blank');
+}
+
+// ===========================
+// SOCIALS
+// ===========================
+const SOCIAL_NAMES=['instagram','facebook','youtube','tiktok','linkedin'];
+const SOCIAL_ICONS={instagram:'📸',facebook:'📘',youtube:'▶️',tiktok:'🎵',linkedin:'💼'};
+function renderSocials(){
+  SOCIAL_NAMES.forEach(s=>{
+    const el=document.getElementById('soc-'+s);
+    if(el)el.href=data.socials[s]||'#';
+  });
+}
+function openSocialEdit(){
+  const body=document.getElementById('social-edit-body');
+  body.innerHTML=SOCIAL_NAMES.map(s=>`
+    <div class="social-edit-row">
+      <div class="social-edit-icon">${SOCIAL_ICONS[s]}</div>
+      <input class="form-input" id="se-${s}" type="url" placeholder="https://${s}.com/yourprofile" value="${data.socials[s]||''}" style="flex:1">
+    </div>`).join('');
+  openModal('social-modal');
+}
+function saveSocials(){
+  SOCIAL_NAMES.forEach(s=>{data.socials[s]=document.getElementById('se-'+s).value;});
+  saveData();renderSocials();closeModal('social-modal');toast(t('toast_saved'));
+}
+
+// ===========================
+// SKILLS
+// ===========================
+function renderSkills(){
+  const c=document.getElementById('skills-container');
+  c.innerHTML=data.skills.map(s=>`
+    <div class="skill-item reveal">
+      <div class="skill-top"><span class="skill-name">${s.name}</span><span class="skill-pct">${s.pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${s.pct}%"></div></div>
+    </div>`).join('');
+  observeReveals();
+}
+
+// ===========================
+// TIMELINE
+// ===========================
+function renderTimeline(){
+  const c=document.getElementById('timeline-container');
+  c.innerHTML=data.timeline.map(t=>`
+    <div class="timeline-item reveal">
+      <div class="tl-dot">${t.icon}</div>
+      <div class="tl-content">
+        <div class="tl-year">${t.year}</div>
+        <div class="tl-role">${t.role}</div>
+        <div class="tl-place">${t.place}</div>
+      </div>
+    </div>`).join('');
+  observeReveals();
+}
+
+// ===========================
+// COURSES
+// ===========================
+function renderCourses(){
+  const grid=document.getElementById('courses-grid');
+  const addCard=grid.querySelector('.add-card');
+  grid.innerHTML='';
+  if(addCard)grid.appendChild(addCard);
+  data.courses.forEach(c=>{
+    const card=document.createElement('div');
+    card.className='course-card reveal';
+    card.innerHTML=`
+      <div class="course-thumb" onclick="viewCourse(${c.id})">
+        ${c.thumb?`<img src="${c.thumb}" alt="${c.title}">`:`<div class="course-thumb-default">🎓</div>`}
+        <div class="course-play"><div class="play-circle">▶</div></div>
+      </div>
+      <div class="course-body">
+        <div class="course-tags">${(c.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="course-title">${c.title}</div>
+        <div class="course-desc">${c.desc}</div>
+        <div class="course-footer">
+          <button class="course-enroll" onclick="viewCourse(${c.id})">${t('enroll_now')}</button>
+          <div class="admin-actions">
+            <button class="btn-edit" onclick="editCourse(${c.id})">✏️</button>
+            <button class="btn-del" onclick="deleteCourse(${c.id})">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    grid.insertBefore(card, addCard||null);
+  });
+  observeReveals();
+}
+function viewCourse(id){
+  const c=data.courses.find(x=>x.id===id);if(!c)return;
+  document.getElementById('cm-title').textContent=c.title;
+  document.getElementById('cm-desc').textContent=c.desc;
+  document.getElementById('cm-tags').innerHTML=(c.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  const img=document.getElementById('cm-img');
+  if(c.thumb){img.src=c.thumb;img.style.display='block';}else img.style.display='none';
+  const vid=document.getElementById('cm-video');
+  if(c.video){
+    const ytId=extractYouTubeId(c.video);
+    if(ytId)vid.innerHTML=`<iframe width="100%" height="250" src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen style="border-radius:12px"></iframe>`;
+    else vid.innerHTML=`<a href="${c.video}" target="_blank" class="btn-outline" style="font-family:inherit;padding:10px 20px;border-radius:10px;display:inline-block;text-decoration:none;border:1px solid var(--border2);color:var(--text)">🔗 View Preview</a>`;
+  }else vid.innerHTML='';
+  openModal('course-modal');
+}
+function extractYouTubeId(url){
+  const m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([^&?\/\s]+)/);
+  return m?m[1]:null;
+}
+function editCourse(id){
+  const c=data.courses.find(x=>x.id===id)||{id:null};
+  editContext={type:'course',id:c.id};
+  document.getElementById('edit-modal-title').textContent=t(c.id?'edit_profile':'add_course');
+  document.getElementById('edit-modal-body').innerHTML=`
+    <div class="edit-form-grid">
+      <div class="form-group full"><label class="form-label">${t('course_title_label')}</label><input class="form-input" id="ec-title" value="${c.title||''}"></div>
+      <div class="form-group full"><label class="form-label">${t('course_desc_label')}</label><textarea class="form-textarea" id="ec-desc">${c.desc||''}</textarea></div>
+      <div class="form-group"><label class="form-label">${t('course_tags_label')}</label><input class="form-input" id="ec-tags" value="${(c.tags||[]).join(', ')}"></div>
+      <div class="form-group"><label class="form-label">${t('course_video_label')}</label><input class="form-input" id="ec-video" value="${c.video||''}"></div>
+      <div class="form-group full"><label class="form-label">${t('course_thumb_label')}</label>
+        <input type="file" accept="image/*" onchange="handleImgUpload(event,'ec-thumb-prev','_ec_thumb')" style="display:block;margin-bottom:8px;color:var(--text2)">
+        ${c.thumb?`<img id="ec-thumb-prev" src="${c.thumb}" style="max-height:120px;border-radius:8px;display:block">`:`<img id="ec-thumb-prev" style="display:none;max-height:120px;border-radius:8px">`}
+      </div>
+    </div>`;
+  window._ec_thumb=c.thumb||null;
+  openModal('edit-modal');
+}
+function openAddCourse(){editCourse(null);}
+function deleteCourse(id){
+  if(!confirm('Delete this course?'))return;
+  data.courses=data.courses.filter(x=>x.id!==id);
+  saveData();renderCourses();toast(t('toast_deleted'),'info');
+}
+
+// ===========================
+// BLOG
+// ===========================
+function renderBlog(){
+  const grid=document.getElementById('blog-grid');
+  const addCard=grid.querySelector('.add-card');
+  grid.innerHTML='';
+  if(addCard)grid.appendChild(addCard);
+  data.blog.forEach(b=>{
+    const card=document.createElement('div');
+    card.className='blog-card reveal';
+    card.innerHTML=`
+      <div class="blog-cover" onclick="viewBlog(${b.id})">
+        ${b.cover?`<img src="${b.cover}" alt="${b.title}">`:`<div class="blog-cover-default">✍️</div>`}
+      </div>
+      <div class="blog-body">
+        <div class="blog-date">📅 ${b.date}</div>
+        <div class="blog-title">${b.title}</div>
+        <div class="blog-excerpt">${b.excerpt}</div>
+        <div class="blog-footer">
+          <button class="read-more" onclick="viewBlog(${b.id})">${t('read_more')}</button>
+          <div class="admin-actions">
+            <button class="btn-edit" onclick="editBlog(${b.id})">✏️</button>
+            <button class="btn-del" onclick="deleteBlog(${b.id})">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    grid.insertBefore(card,addCard||null);
+  });
+  observeReveals();
+}
+function viewBlog(id){
+  const b=data.blog.find(x=>x.id===id);if(!b)return;
+  document.getElementById('bm-title').textContent=b.title;
+  document.getElementById('bm-date').textContent='📅 '+b.date;
+  document.getElementById('bm-content').textContent=b.content;
+  const img=document.getElementById('bm-img');
+  if(b.cover){img.src=b.cover;img.style.display='block';}else img.style.display='none';
+  openModal('blog-modal');
+}
+function editBlog(id){
+  const b=data.blog.find(x=>x.id===id)||{id:null};
+  editContext={type:'blog',id:b.id};
+  document.getElementById('edit-modal-title').textContent=b.id?'Edit Article':'New Article';
+  document.getElementById('edit-modal-body').innerHTML=`
+    <div class="form-group"><label class="form-label">${t('blog_title_label')}</label><input class="form-input" id="eb-title" value="${b.title||''}"></div>
+    <div class="form-group"><label class="form-label">${t('blog_excerpt_label')}</label><textarea class="form-textarea" id="eb-excerpt" style="min-height:80px">${b.excerpt||''}</textarea></div>
+    <div class="form-group"><label class="form-label">${t('blog_content_label')}</label><textarea class="form-textarea" id="eb-content" style="min-height:160px">${b.content||''}</textarea></div>
+    <div class="form-group"><label class="form-label">${t('blog_cover_label')}</label>
+      <input type="file" accept="image/*" onchange="handleImgUpload(event,'eb-cover-prev','_eb_cover')" style="display:block;margin-bottom:8px;color:var(--text2)">
+      ${b.cover?`<img id="eb-cover-prev" src="${b.cover}" style="max-height:120px;border-radius:8px;display:block">`:`<img id="eb-cover-prev" style="display:none;max-height:120px;border-radius:8px">`}
+    </div>`;
+  window._eb_cover=b.cover||null;
+  openModal('edit-modal');
+}
+function openAddBlog(){editBlog(null);}
+function deleteBlog(id){
+  if(!confirm('Delete this article?'))return;
+  data.blog=data.blog.filter(x=>x.id!==id);
+  saveData();renderBlog();toast(t('toast_deleted'),'info');
+}
+
+// ===========================
+// EDIT MODAL SAVE
+// ===========================
+function saveEditModal(){
+  if(!editContext)return;
+  if(editContext.type==='course'){
+    const title=document.getElementById('ec-title').value.trim();
+    if(!title){toast('Title is required','error');return;}
+    const course={
+      id:editContext.id||Date.now(),
+      title,
+      desc:document.getElementById('ec-desc').value.trim(),
+      tags:document.getElementById('ec-tags').value.split(',').map(x=>x.trim()).filter(Boolean),
+      video:document.getElementById('ec-video').value.trim(),
+      thumb:window._ec_thumb||null
+    };
+    if(editContext.id){const idx=data.courses.findIndex(x=>x.id===editContext.id);data.courses[idx]=course;}
+    else data.courses.push(course);
+    saveData();renderCourses();closeModal('edit-modal');toast(t('toast_saved'));
+  } else if(editContext.type==='blog'){
+    const title=document.getElementById('eb-title').value.trim();
+    if(!title){toast('Title is required','error');return;}
+    const post={
+      id:editContext.id||Date.now(),
+      title,
+      excerpt:document.getElementById('eb-excerpt').value.trim(),
+      content:document.getElementById('eb-content').value.trim(),
+      cover:window._eb_cover||null,
+      date:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})
+    };
+    if(editContext.id){const idx=data.blog.findIndex(x=>x.id===editContext.id);data.blog[idx]=post;}
+    else data.blog.push(post);
+    saveData();renderBlog();closeModal('edit-modal');toast(t('toast_saved'));
+  } else if(editContext.type==='gallery'){
+    const type=document.getElementById('eg-type').value;
+    const gTitle=document.getElementById('eg-title').value.trim();
+    let item={id:editContext.id||Date.now(),type,title:gTitle};
+    if(type==='link'){item.url=document.getElementById('eg-url').value.trim();item.icon=document.getElementById('eg-icon').value.trim()||'🔗';}
+    else if(type==='image'){item.src=window._eg_img||null;}
+    else if(type==='video'){item.src=window._eg_vid||null;}
+    if(editContext.id){const idx=data.gallery.findIndex(x=>x.id===editContext.id);data.gallery[idx]=item;}
+    else data.gallery.push(item);
+    saveData();renderGallery();closeModal('edit-modal');toast(t('toast_saved'));
+  }
+}
+
+// ===========================
+// GALLERY
+// ===========================
+function renderGallery(){
+  const grid=document.getElementById('gallery-grid');
+  grid.innerHTML='';
+  const items=currentGalleryFilter==='all'?data.gallery:data.gallery.filter(g=>g.type===currentGalleryFilter);
+  items.forEach(g=>{
+    const el=document.createElement('div');
+    if(g.type==='link'){
+      el.innerHTML=`<a href="${g.url||'#'}" target="_blank" class="gallery-link-item reveal">
+        <div class="gallery-link-icon">${g.icon||'🔗'}</div>
+        <div class="gallery-link-title">${g.title}</div>
+        ${isAdmin?`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn-edit" onclick="event.preventDefault();editGallery(${g.id})">✏️</button><button class="btn-del" onclick="event.preventDefault();deleteGallery(${g.id})">🗑️</button></div>`:''}
+      </a>`;
+    } else if(g.type==='image'){
+      el.className='gallery-item reveal';
+      el.innerHTML=`
+        ${g.src?`<img src="${g.src}" alt="${g.title}" loading="lazy">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem">🖼️</div>`}
+        <div class="gallery-overlay" onclick="viewGalleryItem(${g.id})">🔍</div>
+        ${isAdmin?`<div style="position:absolute;bottom:8px;right:8px;display:flex;gap:4px"><button class="btn-edit" onclick="editGallery(${g.id})">✏️</button><button class="btn-del" onclick="deleteGallery(${g.id})">🗑️</button></div>`:''}`;
+    } else if(g.type==='video'){
+      el.className='gallery-item reveal';
+      el.innerHTML=`
+        ${g.src?`<video src="${g.src}" style="width:100%;height:100%;object-fit:cover"></video>`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--surface)">▶️</div>`}
+        <div class="gallery-overlay" onclick="viewGalleryItem(${g.id})">▶️</div>
+        ${isAdmin?`<div style="position:absolute;bottom:8px;right:8px;display:flex;gap:4px"><button class="btn-edit" onclick="editGallery(${g.id})">✏️</button><button class="btn-del" onclick="deleteGallery(${g.id})">🗑️</button></div>`:''}`;
+    }
+    grid.appendChild(el);
+  });
+  observeReveals();
+}
+function filterGallery(type){
+  currentGalleryFilter=type;
+  document.querySelectorAll('.g-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['all','image','video','link'][i]===type);
+  });
+  renderGallery();
+}
+function viewGalleryItem(id){
+  const g=data.gallery.find(x=>x.id===id);if(!g)return;
+  const c=document.getElementById('gallery-view-content');
+  if(g.type==='image')c.innerHTML=`<img src="${g.src}" alt="${g.title}" style="width:100%;border-radius:12px">`;
+  else if(g.type==='video')c.innerHTML=`<video src="${g.src}" controls style="width:100%;border-radius:12px"></video>`;
+  openModal('gallery-view-modal');
+}
+function openAddGallery(){
+  editContext={type:'gallery',id:null};
+  document.getElementById('edit-modal-title').textContent='Add Media';
+  renderGalleryEditForm(null);
+  openModal('edit-modal');
+}
+function editGallery(id){
+  const g=data.gallery.find(x=>x.id===id);if(!g)return;
+  editContext={type:'gallery',id};
+  document.getElementById('edit-modal-title').textContent='Edit Media';
+  renderGalleryEditForm(g);
+  openModal('edit-modal');
+}
+function renderGalleryEditForm(g){
+  const type=g?g.type:'link';
+  document.getElementById('edit-modal-body').innerHTML=`
+    <div class="form-group">
+      <label class="form-label">${t('gallery_type_label')}</label>
+      <select class="form-input" id="eg-type" onchange="updateGalleryTypeFields()" style="cursor:pointer">
+        <option value="link" ${type==='link'?'selected':''}>🔗 Link</option>
+        <option value="image" ${type==='image'?'selected':''}>🖼️ Image</option>
+        <option value="video" ${type==='video'?'selected':''}>▶️ Video</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">${t('gallery_title_label')}</label><input class="form-input" id="eg-title" value="${g?g.title:''}"></div>
+    <div id="eg-type-fields"></div>`;
+  window._eg_img=g&&g.type==='image'?g.src:null;
+  window._eg_vid=g&&g.type==='video'?g.src:null;
+  updateGalleryTypeFields(g);
+}
+function updateGalleryTypeFields(g){
+  const type=document.getElementById('eg-type')?document.getElementById('eg-type').value:'link';
+  const c=document.getElementById('eg-type-fields');if(!c)return;
+  if(type==='link'){
+    c.innerHTML=`
+      <div class="form-group"><label class="form-label">${t('gallery_url_label')}</label><input class="form-input" id="eg-url" type="url" value="${g&&g.url||''}"></div>
+      <div class="form-group"><label class="form-label">${t('gallery_icon_label')}</label><input class="form-input" id="eg-icon" value="${g&&g.icon||'🔗'}" style="font-size:1.3rem;text-align:center;width:80px"></div>`;
+  } else {
+    const prev=type==='image'?window._eg_img:window._eg_vid;
+    c.innerHTML=`
+      <div class="form-group"><label class="form-label">${t('gallery_img_label')}</label>
+        <input type="file" accept="${type==='image'?'image/*':'video/*'}" onchange="handleMediaUpload(event,'${type}')" style="display:block;color:var(--text2)">
+        ${prev?`<${type==='image'?'img':'video'} src="${prev}" style="max-height:120px;margin-top:8px;border-radius:8px;display:block" ${type==='video'?'controls':''}></${type==='image'?'img':'video'}>`:''}
+      </div>`;
+  }
+}
+function handleMediaUpload(e,type){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    if(type==='image')window._eg_img=ev.target.result;
+    else window._eg_vid=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function deleteGallery(id){
+  if(!confirm('Delete this item?'))return;
+  data.gallery=data.gallery.filter(x=>x.id!==id);
+  saveData();renderGallery();toast(t('toast_deleted'),'info');
+}
+
+// ===========================
+// IMG UPLOAD HELPER
+// ===========================
+function handleImgUpload(e,previewId,globalKey){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    window[globalKey]=ev.target.result;
+    const prev=document.getElementById(previewId);
+    if(prev){prev.src=ev.target.result;prev.style.display='block';}
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===========================
+// CONTACT
+// ===========================
+function sendMessage(){
+  const name=document.getElementById('f-name').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  if(!name||!email){toast('Please fill in required fields','error');return;}
+  toast(t('toast_sent'),'success');
+  document.getElementById('f-name').value='';
+  document.getElementById('f-email').value='';
+  document.getElementById('f-subject').value='';
+  document.getElementById('f-msg').value='';
+}
+
+// ===========================
+// CONTENT EDIT TOGGLE
+// ===========================
+function toggleContentEdit(){
+  contentEditable=!contentEditable;
+  if(contentEditable)enableContentEdit();else disableContentEdit();
+  toast(contentEditable?'Text editing enabled — click any text to edit':'Text editing disabled','info');
+}
+const editableEls=['profile-name','profile-title','profile-bio','about-long','contact-email','contact-phone','contact-location'];
+function enableContentEdit(){
+  editableEls.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.setAttribute('contenteditable','true');el.addEventListener('blur',saveInlineEdit);}
+  });
+}
+function disableContentEdit(){
+  contentEditable=false;
+  editableEls.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.setAttribute('contenteditable','false');el.removeEventListener('blur',saveInlineEdit);}
+  });
+}
+function saveInlineEdit(){
+  data.profile.name=document.getElementById('profile-name').textContent;
+  data.profile.title=document.getElementById('profile-title').textContent;
+  data.profile.bio=document.getElementById('profile-bio').textContent;
+  data.profile.about=document.getElementById('about-long').textContent;
+  data.profile.email=document.getElementById('contact-email').textContent;
+  data.profile.phone=document.getElementById('contact-phone').textContent;
+  data.profile.location=document.getElementById('contact-location').textContent;
+  saveData();toast(t('toast_saved'));
+}
+
+// ===========================
+// INIT
+// ===========================
+function init(){
+  // Apply lang
+  const html=document.documentElement;
+  html.setAttribute('lang',lang);
+  html.setAttribute('dir',lang==='ar'?'rtl':'ltr');
+  if(lang==='ar')document.getElementById('lang-btn').textContent='🇬🇧 EN';
+  applyTranslations();
+
+  // Render all
+  renderProfile();
+  renderSocials();
+  renderSkills();
+  renderTimeline();
+  renderCourses();
+  renderBlog();
+  renderGallery();
+
+  // Initial reveal
+  observeReveals();
+
+  // Hero progress bars animate in
+  setTimeout(()=>{
+    document.querySelectorAll('.progress-fill').forEach(el=>{
+      const w=el.style.width;el.style.width='0';
+      requestAnimationFrame(()=>{el.style.width=w;});
+    });
+  },500);
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
